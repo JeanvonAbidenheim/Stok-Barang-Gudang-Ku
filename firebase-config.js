@@ -1,7 +1,6 @@
 // Ganti dengan config dari Firebase Console > Project settings > Your apps (Web)
 export const firebaseConfig = {
 // For Firebase JS SDK v7.20.0 and later, measurementId is optional
-const firebaseConfig = {
   apiKey: "AIzaSyCjPDk4-kygTt_K2xG9pYkyBO_Yta3cmok",
   authDomain: "stokbarangku-712d8.firebaseapp.com",
   projectId: "stokbarangku-712d8",
