@@ -1,0 +1,64 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function em() { return request.auth.token.email; }
+    function staff() { return request.auth != null && em() in ['admin@stok.local', 'kepalaproduksi@stok.local', 'manager@stok.local']; }
+    function admin() { return request.auth != null && em() == 'admin@stok.local'; }
+    function me() { return em().split('@')[0]; }
+    function num(v) { return v is number && v >= 0; }
+    function itemOk(d) {
+      return d.keys().hasOnly(['kode','nama','kategori','satuan','lokasi','stok','stokMin','harga','aktif','createdAt','updatedAt'])
+        && d.keys().hasAll(['kode','nama','kategori','satuan','lokasi','stok','stokMin','harga','aktif','createdAt','updatedAt'])
+        && d.kode is string && d.kode.size() > 0 && d.kode.size() <= 30
+        && d.nama is string && d.nama.size() > 0 && d.nama.size() <= 100
+        && d.kategori is string && d.kategori.size() <= 50
+        && d.satuan is string && d.satuan.size() > 0 && d.satuan.size() <= 20
+        && d.lokasi in ['Gudang', 'Kantor']
+        && num(d.stok) && num(d.stokMin) && num(d.harga) && d.aktif is bool
+        && d.createdAt is timestamp && d.updatedAt is timestamp;
+    }
+    function txOk(d) {
+      return d.keys().hasOnly(['itemId','itemNama','kode','tipe','jumlah','harga','divisi','catatan','oleh','tanggal','stokSetelah','createdAt'])
+        && d.keys().hasAll(['itemId','itemNama','kode','tipe','jumlah','harga','divisi','catatan','oleh','tanggal','stokSetelah','createdAt'])
+        && d.itemId is string && d.itemNama is string && d.itemNama.size() <= 100 && d.kode is string && d.kode.size() <= 30
+        && d.tipe in ['masuk', 'keluar']
+        && d.jumlah is number && d.jumlah > 0 && num(d.harga) && num(d.stokSetelah)
+        && (d.tipe == 'keluar' ? d.divisi in ['Operasional', 'Gudang'] : d.divisi == '-')
+        && d.catatan is string && d.catatan.size() <= 200
+        && d.oleh is string && d.oleh.size() <= 30
+        && d.tanggal is string && d.tanggal.matches('^\\d{4}-\\d{2}-\\d{2}$')
+        && d.createdAt is timestamp;
+    }
+    function integ(d) {
+      let p = /databases/$(database)/documents/items/$(d.itemId);
+      return getAfter(p).data.stok == d.stokSetelah
+        && (d.tipe == 'masuk' ? d.stokSetelah == get(p).data.stok + d.jumlah : d.stokSetelah == get(p).data.stok - d.jumlah);
+    }
+    function priceOk(d) {
+      return d.keys().hasOnly(['itemId','itemNama','hargaLama','hargaBaru','oleh','createdAt'])
+        && d.keys().hasAll(['itemId','itemNama','hargaLama','hargaBaru','oleh','createdAt'])
+        && d.itemId is string && d.itemNama is string && num(d.hargaLama) && num(d.hargaBaru)
+        && d.oleh is string && d.createdAt is timestamp;
+    }
+    match /items/{id} {
+      allow read: if staff();
+      allow create: if admin() && itemOk(request.resource.data);
+      allow update: if (admin() && itemOk(request.resource.data))
+        || (staff() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['stok','updatedAt'])
+            && num(request.resource.data.stok) && request.resource.data.updatedAt == request.time);
+      allow delete: if false;
+    }
+    match /transactions/{id} {
+      allow read: if staff();
+      allow create: if (staff() && txOk(request.resource.data) && request.resource.data.createdAt == request.time
+          && request.resource.data.oleh == me() && integ(request.resource.data))
+        || (admin() && txOk(request.resource.data));
+      allow update, delete: if false;
+    }
+    match /priceHistory/{id} {
+      allow read: if staff();
+      allow create: if admin() && priceOk(request.resource.data);
+      allow update, delete: if false;
+    }
+  }
+}
