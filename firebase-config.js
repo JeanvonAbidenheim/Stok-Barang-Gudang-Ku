@@ -4,5 +4,4 @@ export const firebaseConfig = {
   authDomain: "stokbarangku-712d8.firebaseapp.com",
   projectId: "stokbarangku-712d8",
   appId: "1:746451363627:web:d4869a14d5b95e9b89c76e",
-  appCheckSiteKey: "" // reCAPTCHA v3 site key (opsional, lihat README)
 };
