@@ -17,9 +17,13 @@ const today = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.g
 const toast = (m, err) => { const t = $("#toast"); t.textContent = m; t.className = "toast show" + (err ? " err" : ""); clearTimeout(toast.t); toast.t = setTimeout(() => t.className = "toast", 4500); };
 const fail = e => { console.error(e); toast(e.code === "permission-denied" ? "Ditolak oleh aturan keamanan. Periksa hak akses Anda." : (e.message || "Terjadi kesalahan."), true); };
 
+const srv = p => Promise.race([p, new Promise((_, r) => setTimeout(() => r(new Error("Server tidak merespons. Pastikan Firestore Database sudah dibuat dan Rules sudah dipublish.")), 10000))]);
 let me = null, items = [], txs = [], unsubs = [], view = "beranda", notified = new Set();
 const isAdmin = () => me === "admin";
 const lowItems = () => items.filter(i => i.aktif && i.stok <= i.stokMin);
+const ICON = { box: "M21 8l-9-5-9 5v8l9 5 9-5V8zM3.3 8L12 13l8.7-5M12 13v8", swap: "M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7", chart: "M4 20V10M10 20V4M16 20v-7M22 20H2" };
+const icon = n => { const s = h("span", { class: "ico" }); s.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${ICON[n]}"/></svg>`; return s; };
+function countUp() { document.querySelectorAll("[data-n]").forEach(el => { const to = +el.dataset.n, t0 = performance.now(); const step = t => { const p = Math.min(1, (t - t0) / 700); el.textContent = nf(Math.round(to * p)); if (p < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); }); }
 const NAV = [["beranda", "Beranda"], ["barang", "Barang"], ["transaksi", "Transaksi"], ["riwayat", "Riwayat"], ["laporan", "Laporan"], ["cadangan", "Cadangan"]];
 
 // ---------- login (alur sama seperti Agenda Berdua) ----------
@@ -48,7 +52,7 @@ function navBar() {
   const n = lowItems().length;
   $("#nav").replaceChildren(...NAV.filter(([k]) => k !== "cadangan" || isAdmin()).map(([k, t]) => h("a", { class: k === view ? "on" : "", href: "#" + k }, t, k === "beranda" && n ? h("span", { class: "badge" }, n) : null)));
 }
-function render() { navBar(); const v = V[view] || V.beranda; $("#view").replaceChildren(...[].concat(v())); }
+function render() { navBar(); const v = V[view] || V.beranda; $("#view").replaceChildren(...[].concat(v())); countUp(); scrollTo(0, 0); }
 
 // notifikasi stok menipis (banner + notifikasi browser selama tab terbuka)
 function alertLow() {
@@ -68,11 +72,11 @@ const V = {
     const act = items.filter(i => i.aktif), low = lowItems(), ym = today().slice(0, 7);
     const val = act.reduce((s, i) => s + i.stok * i.harga, 0), bulan = txs.filter(t => t.tanggal.startsWith(ym)).length;
     const perm = "Notification" in window && Notification.permission === "default";
-    return [h("section", { class: "hero" }, h("div", {}, h("small", {}, "GUDANG & KANTOR"), h("h1", {}, "Sistem Stok Barang"), h("p", {}, "Pantau stok, catat barang masuk dan keluar, dan unduh laporan bulanan dalam satu tempat."))),
-      h("h2", { class: "sec" }, "Jelajah"), h("div", { class: "grid tiles" }, [["transaksi", "Input Transaksi", "Catat barang masuk dan keluar"], ["barang", "Data Barang", "Stok, harga, dan riwayat harga"], ["laporan", "Laporan Bulanan", "Unduh Excel atau PDF"]].map(([k, t, d]) => h("a", { class: "tile", href: "#" + k }, h("b", {}, t), d))),
+    return [h("section", { class: "hero" }, h("div", { class: "hero-in" }, h("small", {}, "GUDANG & KANTOR"), h("h1", {}, "Sistem Stok Barang"), h("p", {}, "Pantau stok, catat barang masuk dan keluar, dan unduh laporan bulanan dalam satu tempat."), h("div", { class: "cta" }, h("a", { class: "btn gold", href: "#transaksi" }, "Input Transaksi"), h("a", { class: "btn ghost", href: "#barang" }, "Lihat Barang")))),
+      h("div", { class: "grid tiles up" }, [["transaksi", "swap", "Input Transaksi", "Catat barang masuk dan keluar"], ["barang", "box", "Data Barang", "Stok, harga, dan riwayat harga"], ["laporan", "chart", "Laporan Bulanan", "Unduh Excel atau PDF"]].map(([k, ic, t, d]) => h("a", { class: "tile", href: "#" + k }, icon(ic), h("b", {}, t), d))),
       h("h2", { class: "sec" }, "Ringkasan"),
       low.length ? h("div", { class: "alert" }, h("b", {}, `${low.length} barang stok menipis: `), low.map(i => `${i.nama} (${nf(i.stok)}/${nf(i.stokMin)} ${i.satuan})`).join(", "), perm ? [" ", h("button", { class: "btn sm", onclick: async () => { await Notification.requestPermission(); render(); } }, "Aktifkan notifikasi browser")] : null) : null,
-      h("div", { class: "grid" }, [["Jenis barang aktif", nf(act.length)], ["Nilai persediaan", rp(val)], ["Stok menipis", nf(low.length), low.length], ["Transaksi bulan ini", nf(bulan)]].map(([a, b, w]) => h("div", { class: "card stat" + (w ? " warn" : "") }, a, h("b", {}, b)))),
+      h("div", { class: "grid" }, [["Jenis barang aktif", act.length], ["Nilai persediaan", rp(val)], ["Stok menipis", low.length, low.length], ["Transaksi bulan ini", bulan]].map(([a, b, w]) => h("div", { class: "card stat" + (w ? " warn" : "") }, a, typeof b === "number" ? h("b", { "data-n": b }, "0") : h("b", {}, b)))),
       h("h2", { class: "sec" }, "Stok menipis"), table(["Kode", "Barang", "Lokasi", "Stok", "Minimum"], low.map(i => h("tr", { class: "warn" }, h("td", {}, i.kode), h("td", {}, i.nama), h("td", {}, i.lokasi), h("td", { class: "n" }, `${nf(i.stok)} ${i.satuan}`), h("td", { class: "n" }, nf(i.stokMin)))), [3, 4]),
       h("h2", { class: "sec" }, "Transaksi terakhir"), table(TXH, txs.slice(0, 8).map(txRow), [3, 4, 7])];
   },
@@ -139,7 +143,7 @@ async function saveItem(e, i) {
       b.update(doc(db, "items", i.id), { ...data, aktif: d.aktif === "1" });
       if (harga !== i.harga) b.set(doc(collection(db, "priceHistory")), { itemId: i.id, itemNama: i.nama, hargaLama: i.harga, hargaBaru: harga, oleh: me, createdAt: now });
     } else b.set(doc(collection(db, "items")), { ...data, stok: Number(d.stok), aktif: true, createdAt: now });
-    await b.commit(); $("#panel").replaceChildren(); toast("Barang disimpan.");
+    await srv(b.commit()); $("#panel").replaceChildren(); render(); toast("Barang tersimpan di server.");
   } catch (err) { fail(err); }
 }
 async function hist(i) {
@@ -157,15 +161,15 @@ async function submitTx(e) {
   const tipe = $("#tipe").value, id = $("#item").value, jml = Number($("#jml").value);
   if (!id || !Number.isInteger(jml) || jml < 1) return toast("Lengkapi barang dan jumlah (bilangan bulat).", true);
   try {
-    await runTransaction(db, async t => {
+    await srv(runTransaction(db, async t => {
       const ref = doc(db, "items", id), s = await t.get(ref), it = s.data();
       if (!it || !it.aktif) throw new Error("Barang tidak tersedia.");
       const after = tipe === "masuk" ? it.stok + jml : it.stok - jml;
       if (after < 0) throw new Error(`Stok tidak cukup. Sisa ${nf(it.stok)} ${it.satuan}.`);
       t.update(ref, { stok: after, updatedAt: serverTimestamp() });
       t.set(doc(collection(db, "transactions")), { itemId: id, itemNama: it.nama, kode: it.kode, tipe, jumlah: jml, harga: it.harga, divisi: tipe === "keluar" ? $("#div").value : "-", catatan: $("#cat").value.trim(), oleh: me, tanggal: $("#tgl").value, stokSetelah: after, createdAt: serverTimestamp() });
-    });
-    toast("Transaksi tersimpan."); $("#jml").value = ""; $("#cat").value = "";
+    }));
+    toast("Transaksi tersimpan di server."); render();
   } catch (err) { fail(err); }
 }
 

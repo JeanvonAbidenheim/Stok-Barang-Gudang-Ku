@@ -20,7 +20,7 @@ h1,h2{color:var(--navy);margin:24px 0 12px}h2{font-size:23px}
 h2.sec{margin-top:36px;padding-bottom:8px;border-bottom:1px solid var(--line);position:relative}
 h2.sec:after{content:"";position:absolute;left:0;bottom:-1px;width:64px;height:4px;background:var(--gold)}
 .card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:20px;margin-bottom:16px;box-shadow:0 1px 3px rgba(11,42,91,.06)}
-.narrow{max-width:380px;margin:56px auto}
+
 .grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
 .tile{display:block;background:#fff;border:1px solid var(--line);border-top:5px solid var(--blue);border-radius:10px;padding:20px;color:var(--ink);text-decoration:none;transition:.2s}
 .tile:hover{transform:translateY(-3px);box-shadow:0 8px 20px rgba(11,42,91,.15);border-top-color:var(--gold)}.tile b{display:block;font-size:19px;color:var(--navy)}
@@ -44,3 +44,26 @@ tbody tr:hover td{background:#f6f9fd}td.n,th.n{text-align:right}tr.warn td{backg
 .toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,40px);background:var(--navy);color:#fff;padding:12px 20px;border-radius:8px;opacity:0;pointer-events:none;transition:.25s;max-width:90vw;z-index:9}
 .toast.show{opacity:1;transform:translate(-50%,0)}.toast.err{background:var(--bad)}
 @media(max-width:700px){.foot .cols{grid-template-columns:1fr}.util .wrap{flex-direction:column;gap:0}.brand{font-size:16px}.hero{padding:36px 20px}}
+
+h1,h2,.brand,.hero h1,.tile b,.stat b{font-family:"Plus Jakarta Sans","Source Sans 3",sans-serif}
+@keyframes up{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+#view>*{animation:up .5s both}#view>*:nth-child(2){animation-delay:.08s}#view>*:nth-child(3){animation-delay:.16s}#view>*:nth-child(n+4){animation-delay:.22s}
+.hero{position:relative;overflow:hidden;padding:84px 20px 110px;background:radial-gradient(circle at 85% 20%,rgba(217,165,33,.28),transparent 38%),linear-gradient(125deg,#071d42 0%,var(--navy) 45%,var(--blue) 100%)}
+.hero:before{content:"";position:absolute;inset:0;opacity:.18;background-image:linear-gradient(#fff 1px,transparent 1px),linear-gradient(90deg,#fff 1px,transparent 1px);background-size:44px 44px;mask-image:linear-gradient(120deg,transparent 10%,#000 80%)}
+.hero:after{content:"";position:absolute;right:-90px;bottom:-130px;width:380px;height:380px;border:46px solid rgba(217,165,33,.35);border-radius:50%}
+.hero-in{position:relative;z-index:1;max-width:1100px;margin:auto}.hero h1{margin:8px 0 14px;font-size:clamp(34px,6vw,58px);font-weight:800;line-height:1.1}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}.btn{text-decoration:none;display:inline-block}
+.btn.gold{background:var(--gold);color:#1c2433}.btn.gold:hover{background:#efc04a}.btn.ghost{background:transparent;border:2px solid #fff;color:#fff}.btn.ghost:hover{background:#fff;color:var(--navy)}
+.tiles.up{margin-top:-62px;position:relative;z-index:2}
+.tile{border:0;border-top:0;box-shadow:0 10px 30px rgba(11,42,91,.14);padding:24px;position:relative;overflow:hidden}
+.tile:after{content:"";position:absolute;left:0;bottom:0;height:4px;width:0;background:var(--gold);transition:.3s}.tile:hover:after{width:100%}
+.tile b{margin:12px 0 4px}.ico{display:grid;place-items:center;width:50px;height:50px;border-radius:12px;background:#e8effa;color:var(--navy)}.ico svg{width:26px;height:26px}.tile:hover .ico{background:var(--navy);color:var(--gold)}
+.stat{background:linear-gradient(180deg,#fff,#f6f9fd)}
+thead th{position:sticky;top:0}tbody tr:nth-child(even) td{background:#f8fafd}
+.login{display:grid;grid-template-columns:1fr 1fr;max-width:900px;margin:56px auto 0;border-radius:14px;overflow:hidden;box-shadow:0 20px 50px rgba(11,42,91,.2);background:#fff}
+.login-art{padding:44px 32px;color:#fff;background:radial-gradient(circle at 80% 100%,rgba(217,165,33,.4),transparent 45%),linear-gradient(140deg,var(--navy),var(--blue));display:flex;flex-direction:column;justify-content:center}
+.login-art h2{color:#fff;margin:16px 0 8px;font-size:26px}.login-art p{margin:0;color:#dbe5f7}.logo.big{width:68px;height:68px;font-size:24px}
+.login form{display:grid;gap:14px;padding:44px 32px;align-content:center}.login h1{margin:0 0 4px}
+@media(max-width:700px){.login{grid-template-columns:1fr;margin-top:24px}.login-art{padding:28px}.hero{padding:56px 20px 90px}}
+@media(prefers-reduced-motion:reduce){#view>*{animation:none}}
+html,body{overflow-x:hidden}.hero{margin-left:calc(50% - 50vw);margin-right:calc(50% - 50vw);margin-bottom:0}

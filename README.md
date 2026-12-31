@@ -1,5 +1,5 @@
 # Sistem Stok Barang (Gudang & Kantor)
-HTML/CSS/Vanilla JS + Firebase (Auth + Firestore), siap deploy ke Vercel. Pustaka Excel/PDF sudah disertakan di `vendor/` (tanpa CDN).
+HTML/CSS/Vanilla JS + Firebase (Auth + Firestore), siap deploy ke Netlify. Pustaka Excel/PDF sudah disertakan di `vendor/` (tanpa CDN).
 
 ## Akun dan hak akses
 Login memakai username (sama seperti Agenda Berdua). Buat 3 akun di Firebase Authentication > Users (Email/Password):
@@ -13,7 +13,7 @@ Login memakai username (sama seperti Agenda Berdua). Buat 3 akun di Firebase Aut
 1. Firebase Console: buat project, aktifkan **Email/Password**, buat 3 akun di atas, matikan **Enable create (sign-up)** di Authentication > Settings > User actions.
 2. Buat **Firestore Database**, tab Rules: tempel `firestore.rules`, Publish.
 3. Salin config web app ke `firebase-config.js`.
-4. Push ke GitHub, lalu di Vercel: Import > Framework Preset **Other** > Deploy.
+4. Push ke GitHub, lalu di Netlify: lihat panduan di chat (tanpa build command, publish directory titik).
 5. (Disarankan) Opsional: pembatasan API key di Google Cloud Console.
 
 ## Catatan

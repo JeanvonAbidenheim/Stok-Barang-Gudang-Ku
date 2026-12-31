@@ -1,8 +1,7 @@
-// Ganti dengan config dari Firebase Console > Project settings > Your apps (Web)
+// HANYA ganti nilai apiKey dan appId di antara tanda kutip. Jangan tambah baris lain.
 export const firebaseConfig = {
-// For Firebase JS SDK v7.20.0 and later, measurementId is optional
-  apiKey: "AIzaSyCjPDk4-kygTt_K2xG9pYkyBO_Yta3cmok",
+  apiKey: "GANTI_API_KEY",
   authDomain: "stokbarangku-712d8.firebaseapp.com",
   projectId: "stokbarangku-712d8",
-  appId: "1:746451363627:web:d4869a14d5b95e9b89c76e",
+  appId: "GANTI_APP_ID"
 };
