@@ -1,5 +1,4 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { initializeAppCheck, ReCaptchaV3Provider } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check.js";
 import { getAuth, setPersistence, browserSessionPersistence, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getFirestore, collection, doc, getDocs, query, where, orderBy, limit, onSnapshot, runTransaction, writeBatch, addDoc, serverTimestamp, Timestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { firebaseConfig } from "./firebase-config.js";
@@ -7,7 +6,6 @@ import { firebaseConfig } from "./firebase-config.js";
 const ROLES = { admin: "Admin", kepalaproduksi: "Kepala Produksi", manager: "Manager" };
 const DOM = "@stok.local", DIV = ["Operasional", "Gudang"];
 const app = initializeApp(firebaseConfig);
-if (firebaseConfig.appCheckSiteKey) initializeAppCheck(app, { provider: new ReCaptchaV3Provider(firebaseConfig.appCheckSiteKey), isTokenAutoRefreshEnabled: true });
 const auth = getAuth(app), db = getFirestore(app);
 
 const $ = s => document.querySelector(s);
@@ -70,11 +68,13 @@ const V = {
     const act = items.filter(i => i.aktif), low = lowItems(), ym = today().slice(0, 7);
     const val = act.reduce((s, i) => s + i.stok * i.harga, 0), bulan = txs.filter(t => t.tanggal.startsWith(ym)).length;
     const perm = "Notification" in window && Notification.permission === "default";
-    return [h("h1", {}, "Beranda"),
+    return [h("section", { class: "hero" }, h("div", {}, h("small", {}, "GUDANG & KANTOR"), h("h1", {}, "Sistem Stok Barang"), h("p", {}, "Pantau stok, catat barang masuk dan keluar, dan unduh laporan bulanan dalam satu tempat."))),
+      h("h2", { class: "sec" }, "Jelajah"), h("div", { class: "grid tiles" }, [["transaksi", "Input Transaksi", "Catat barang masuk dan keluar"], ["barang", "Data Barang", "Stok, harga, dan riwayat harga"], ["laporan", "Laporan Bulanan", "Unduh Excel atau PDF"]].map(([k, t, d]) => h("a", { class: "tile", href: "#" + k }, h("b", {}, t), d))),
+      h("h2", { class: "sec" }, "Ringkasan"),
       low.length ? h("div", { class: "alert" }, h("b", {}, `${low.length} barang stok menipis: `), low.map(i => `${i.nama} (${nf(i.stok)}/${nf(i.stokMin)} ${i.satuan})`).join(", "), perm ? [" ", h("button", { class: "btn sm", onclick: async () => { await Notification.requestPermission(); render(); } }, "Aktifkan notifikasi browser")] : null) : null,
       h("div", { class: "grid" }, [["Jenis barang aktif", nf(act.length)], ["Nilai persediaan", rp(val)], ["Stok menipis", nf(low.length), low.length], ["Transaksi bulan ini", nf(bulan)]].map(([a, b, w]) => h("div", { class: "card stat" + (w ? " warn" : "") }, a, h("b", {}, b)))),
-      h("h2", {}, "Stok menipis"), table(["Kode", "Barang", "Lokasi", "Stok", "Minimum"], low.map(i => h("tr", { class: "warn" }, h("td", {}, i.kode), h("td", {}, i.nama), h("td", {}, i.lokasi), h("td", { class: "n" }, `${nf(i.stok)} ${i.satuan}`), h("td", { class: "n" }, nf(i.stokMin)))), [3, 4]),
-      h("h2", {}, "Transaksi terakhir"), table(TXH, txs.slice(0, 8).map(txRow), [3, 4, 7])];
+      h("h2", { class: "sec" }, "Stok menipis"), table(["Kode", "Barang", "Lokasi", "Stok", "Minimum"], low.map(i => h("tr", { class: "warn" }, h("td", {}, i.kode), h("td", {}, i.nama), h("td", {}, i.lokasi), h("td", { class: "n" }, `${nf(i.stok)} ${i.satuan}`), h("td", { class: "n" }, nf(i.stokMin)))), [3, 4]),
+      h("h2", { class: "sec" }, "Transaksi terakhir"), table(TXH, txs.slice(0, 8).map(txRow), [3, 4, 7])];
   },
   barang() {
     const q = h("input", { placeholder: "Cari kode, nama, atau kategori", value: V.barang.q || "", oninput: e => { V.barang.q = e.target.value; render(); const i = $("#view input"); i.focus(); i.setSelectionRange(99, 99); } });

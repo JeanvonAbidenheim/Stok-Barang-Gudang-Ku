@@ -14,7 +14,7 @@ Login memakai username (sama seperti Agenda Berdua). Buat 3 akun di Firebase Aut
 2. Buat **Firestore Database**, tab Rules: tempel `firestore.rules`, Publish.
 3. Salin config web app ke `firebase-config.js`.
 4. Push ke GitHub, lalu di Vercel: Import > Framework Preset **Other** > Deploy.
-5. (Disarankan) App Check dan pembatasan API key, langkahnya sama seperti web Agenda Berdua.
+5. (Disarankan) Opsional: pembatasan API key di Google Cloud Console.
 
 ## Catatan
 - Notifikasi stok menipis: banner dan lencana di menu, plus notifikasi browser **selama tab terbuka** (push saat aplikasi tertutup butuh server/Cloud Functions berbayar).
